@@ -10,3 +10,5 @@
 /src/wolfcrypt/src/wolfcrypt_last.c
 /src/wolfssl/wolfcrypt/fips.h
 /**/*.bak
+/**/*.d
+/**/*.o
