@@ -27,7 +27,7 @@
  * set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DWOLFSSL_USER_SETTINGS") */
 #include <wolfssl/wolfcrypt/settings.h> /* references user_settings.h */
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(WOLFSSL_ESPIDF) || defined(WOLFSSL_ESP32_ARDUINO_HW)
 
 #ifndef WOLFSSL_USER_SETTINGS
     #error  "WOLFSSL_USER_SETTINGS must be defined for Espressif targets"
@@ -42,6 +42,7 @@
 /* Espressif */
 #include <esp_idf_version.h>
 #include <esp_types.h>
+#include "esp_private/periph_ctrl.h"
 #include <esp_log.h>
 
 #ifndef _INTPTR_T_DECLARED
@@ -769,7 +770,10 @@ extern "C"
 
     #define SHA_CTX ETS_SHAContext
 
-    #if ESP_IDF_VERSION_MAJOR > 5 || (ESP_IDF_VERSION_MAJOR == 5 && ESP_IDF_VERSION_MINOR >= 4)
+    #if ESP_IDF_VERSION_MAJOR >= 6
+        #include "rom/sha.h"
+        #define WC_ESP_SHA_TYPE SHA_TYPE
+    #elif ESP_IDF_VERSION_MAJOR > 5 || (ESP_IDF_VERSION_MAJOR == 5 && ESP_IDF_VERSION_MINOR >= 4)
         #include "rom/sha.h"
         #if defined(CONFIG_IDF_TARGET_ESP32)
             #define WC_ESP_SHA_TYPE enum SHA_TYPE

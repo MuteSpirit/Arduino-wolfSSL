@@ -97,7 +97,7 @@ on the specific device platform.
     #undef WOLFSSL_USE_ESP32_CRYPT_HASH_HW
 #endif
 
-#ifdef WOLFSSL_ESPIDF
+#if defined(WOLFSSL_ESPIDF) || defined(WOLFSSL_ESP32_ARDUINO_HW)
     /* Define the ESP_LOGx(TAG,  WOLFSSL_ESPIDF_BLANKLINE_MESSAGE value for output messages here.
     **
     ** Beware of possible conflict in test.c (that one now named TEST_TAG)

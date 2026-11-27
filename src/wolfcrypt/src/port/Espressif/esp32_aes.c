@@ -32,13 +32,29 @@
  * Be sure to define WOLFSSL_USER_SETTINGS, typically in CMakeLists.txt */
 #include <wolfssl/wolfcrypt/settings.h>
 
-#if defined(WOLFSSL_ESPIDF) /* Entire file is only for Espressif EDP-IDF */
+#if defined(WOLFSSL_ESPIDF) || defined(WOLFSSL_ESP32_ARDUINO_HW)
 #include "sdkconfig.h" /* programmatically generated from sdkconfig */
 #include <wolfssl/wolfcrypt/port/Espressif/esp32-crypt.h>
 
 #ifndef NO_AES
 
 #if defined(WOLFSSL_ESP32_CRYPT) && !defined(NO_WOLFSSL_ESP32_CRYPT_AES)
+
+/* IDF 6 shim (needed on core 4.0.0 — `PERIPH_AES_MODULE`/`periph_module_enable()`
+ * were removed for all targets, including ESP32-S3). */
+#if ESP_IDF_VERSION_MAJOR >= 6
+    #include <hal/aes_ll.h>
+    #include <soc/system_struct.h>
+
+    /* The LL header wraps the clock call in a macro that requires an
+     * RCC atomic-section variable in scope. We are not inside such a
+     * section, so use the underlying inline function directly. */
+    #undef aes_ll_enable_bus_clock
+    #define periph_module_enable(m)  aes_ll_enable_bus_clock(true)
+    #define periph_module_disable(m) aes_ll_enable_bus_clock(false)
+    #define PERIPH_AES_MODULE
+#endif
+
 #include <wolfssl/wolfcrypt/aes.h>
 #include <wolfssl/wolfcrypt/error-crypt.h>
 
